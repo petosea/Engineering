@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'flight_detail_page.dart';
+import 'login_page.dart';           // 引入登录页
+import 'flight_detail_page.dart';   // 引入航班详情页
 
 void main() {
   runApp(const SimPilotApp());
@@ -15,10 +18,9 @@ class SimPilotApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueAccent),
         useMaterial3: true,
-        // ⚠️ 修复：为了兼容性，我删除了这里的 dialogTheme 配置
-        // Material 3 默认就是圆角弹窗，无需手动设置
       ),
-      home: const MainHomePage(),
+      // 启动时先进入登录页
+      home: const LoginPage(),
     );
   }
 }
@@ -41,7 +43,7 @@ class _MainHomePageState extends State<MainHomePage> {
     const TrainingTab(),    
   ];
 
-  // --- 显示个人信息弹窗 ---
+  // 显示个人信息弹窗
   void _showProfileDialog() {
     showDialog(
       context: context,
@@ -55,13 +57,13 @@ class _MainHomePageState extends State<MainHomePage> {
             ],
           ),
           content: Column(
-            mainAxisSize: MainAxisSize.min, // 内容包裹
+            mainAxisSize: MainAxisSize.min, 
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildProfileItem(Icons.person, "当前用户", "Captain INTJ"),
               _buildProfileItem(Icons.badge, "执照状态", "有效 (CPL)"),
               const Divider(),
-              _buildProfileItem(Icons.info_outline, "软件版本", "v0.3.0 Alpha (Web)"),
+              _buildProfileItem(Icons.info_outline, "软件版本", "v0.4.0 Beta"),
               _buildProfileItem(Icons.code, "开发者", "Captain INTJ & Gemini"),
               const SizedBox(height: 10),
               Container(
@@ -76,14 +78,15 @@ class _MainHomePageState extends State<MainHomePage> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(), // 关闭弹窗
+              onPressed: () => Navigator.of(context).pop(), 
               child: const Text("关闭"),
             ),
             FilledButton.icon(
               onPressed: () {
                 Navigator.of(context).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("已退出登录 (模拟)"))
+                // 返回登录页
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(builder: (context) => const LoginPage())
                 );
               },
               icon: const Icon(Icons.logout, size: 16),
@@ -124,7 +127,6 @@ class _MainHomePageState extends State<MainHomePage> {
         backgroundColor: Colors.blueAccent,
         foregroundColor: Colors.white,
         actions: [
-          // 个人头像按钮
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
             child: IconButton(
@@ -176,9 +178,8 @@ class LicenseTab extends StatelessWidget {
           runSpacing: 20,
           alignment: WrapAlignment.center,
           children: [
-            // --- 第一页 ---
+            // 第一页
             _buildLicenseCard(
-              context,
               children: [
                 _buildHeader(),
                 const SizedBox(height: 20),
@@ -219,9 +220,8 @@ class LicenseTab extends StatelessWidget {
               ],
             ),
 
-            // --- 第二页 ---
+            // 第二页
             _buildLicenseCard(
-              context,
               children: [
                 _buildSectionTitle("有效期 / Validity"),
                 const SizedBox(height: 10),
@@ -242,9 +242,8 @@ class LicenseTab extends StatelessWidget {
               ],
             ),
 
-            // --- 第三页 ---
+            // 第三页
             _buildLicenseCard(
-              context,
               children: [
                 _buildSectionTitle("XII 等级 / Ratings"),
                 const SizedBox(height: 15),
@@ -262,18 +261,17 @@ class LicenseTab extends StatelessWidget {
               ],
             ),
 
-            // --- 第四页 ---
+            // 第四页
             _buildLicenseCard(
-              context,
               children: [
                 _buildSectionTitle("记录页 / Record Pages"),
                 const SizedBox(height: 10),
                 Table(
                   border: TableBorder.all(color: Colors.grey[300]!),
                   columnWidths: const {
-                    0: FlexColumnWidth(1.2), // 日期宽一点
-                    1: FlexColumnWidth(1),   // 类型
-                    2: FlexColumnWidth(1.5), // 机型
+                    0: FlexColumnWidth(1.2), 
+                    1: FlexColumnWidth(1),   
+                    2: FlexColumnWidth(1.5), 
                   },
                   children: [
                     _buildTableHeader(),
@@ -293,7 +291,7 @@ class LicenseTab extends StatelessWidget {
   }
 
   // --- UI 组件封装 ---
-  Widget _buildLicenseCard(BuildContext context, {required List<Widget> children}) {
+  Widget _buildLicenseCard({required List<Widget> children}) {
     return Container(
       width: 380,
       decoration: BoxDecoration(
@@ -409,7 +407,7 @@ class LicenseTab extends StatelessWidget {
 }
 
 // ==========================================
-// 模块 2: 飞行时长统计 (Volanta Mock)
+// 模块 2: 飞行时长统计
 // ==========================================
 class VolantaStatsTab extends StatelessWidget {
   const VolantaStatsTab({super.key});
@@ -470,7 +468,7 @@ class VolantaStatsTab extends StatelessWidget {
 }
 
 // ==========================================
-// 模块 3: 公司排班
+// 模块 3: 公司排班 (已修复括号问题)
 // ==========================================
 class RosterTab extends StatelessWidget {
   const RosterTab({super.key});
@@ -495,61 +493,77 @@ class RosterTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        _buildRosterItem("1月24日", "08:00", "ZBAA -> ZUUU", "CA4102", "B738"),
-        _buildRosterItem("1月24日", "13:00", "ZUUU -> ZBAA", "CA4103", "B738"),
-        _buildRosterItem("1月26日", "09:30", "ZBAA -> RJTT", "CA925", "B77W"),
+        // 传递 context
+        _buildRosterItem(context, "1月24日", "08:00", "ZBAA -> ZUUU", "CA4102", "B738"),
+        _buildRosterItem(context, "1月24日", "13:00", "ZUUU -> ZBAA", "CA4103", "B738"),
+        _buildRosterItem(context, "1月26日", "09:30", "ZBAA -> RJTT", "CA925", "B77W"),
       ],
     );
   }
 
-  Widget _buildRosterItem(String date, String time, String route, String callsign, String plane) {
+  Widget _buildRosterItem(BuildContext context, String date, String time, String route, String callsign, String plane) {
     return Card(
       color: Colors.white,
       elevation: 2,
       margin: const EdgeInsets.symmetric(vertical: 4),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            Column(
-              children: [
-                Text(date, style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text(time, style: const TextStyle(fontSize: 18, color: Colors.blueAccent)),
-              ],
+      clipBehavior: Clip.antiAlias, 
+      child: InkWell(
+        onTap: () {
+          // 跳转到详情页
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => FlightDetailPage(
+                flightNo: callsign, 
+                route: route
+              )
             ),
-            const SizedBox(width: 20),
-            Container(width: 1, height: 40, color: Colors.grey[300]),
-            const SizedBox(width: 20),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(route, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.orange[100], 
-                        borderRadius: BorderRadius.circular(4)
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            children: [
+              Column(
+                children: [
+                  Text(date, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(time, style: const TextStyle(fontSize: 18, color: Colors.blueAccent)),
+                ],
+              ),
+              const SizedBox(width: 20),
+              Container(width: 1, height: 40, color: Colors.grey[300]),
+              const SizedBox(width: 20),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(route, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.orange[100], 
+                          borderRadius: BorderRadius.circular(4)
+                        ),
+                        child: Text(callsign, style: TextStyle(fontSize: 12, color: Colors.orange[900])),
                       ),
-                      child: Text(callsign, style: TextStyle(fontSize: 12, color: Colors.orange[900])),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(plane, style: const TextStyle(color: Colors.grey)),
-                  ],
-                )
-              ],
-            )
-          ],
+                      const SizedBox(width: 8),
+                      Text(plane, style: const TextStyle(color: Colors.grey)),
+                    ],
+                  )
+                ],
+              )
+            ],
+          ),
         ),
       ),
     );
   }
-}
+} // <--- 这里就是刚才缺失的那个括号，现在补上了！
 
 // ==========================================
-// 模块 4: 复训监控
+// 模块 4: 复训监控 (现在是独立的类了)
 // ==========================================
 class TrainingTab extends StatelessWidget {
   const TrainingTab({super.key});
@@ -612,4 +626,5 @@ class TrainingTab extends StatelessWidget {
       ),
     );
   }
+  
 }
