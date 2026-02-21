@@ -18,3 +18,28 @@
 # 5. 豁免 Git 和 Obsidian 配置文件
 !.gitignore
 !.obsidian/
+
+# ==========================================
+# 6. 豁免 Flutter 专属后缀（常规代码）
+# ==========================================
+!*.dart
+!*.yaml
+!*.lock
+
+# ==========================================
+# 7. 豁免整个 Flutter 项目目录（极度重要！）
+# 这样能确保 Android/iOS 的原生配置文件不被误杀
+# ==========================================
+!sim_license/
+!sim_license/**
+
+# ==========================================
+# 8. 重新屏蔽 Flutter 的编译缓存和体积巨大的垃圾文件
+# ==========================================
+sim_license/build/
+sim_license/.dart_tool/
+sim_license/.flutter-plugins
+sim_license/.flutter-plugins-dependencies
+sim_license/.pub-cache/
+sim_license/.pub/
+sim_license/**/Pods/
